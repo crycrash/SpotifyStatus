@@ -50,16 +50,12 @@ public class SpotifyService {
 
     public String getCurrentTrack() {
         try {
-            System.out.println("getCurrentTrack 1");
-            System.out.println(accessToken);
             spotifyApi.setAccessToken(accessToken);
             CurrentlyPlaying context = spotifyApi.getUsersCurrentlyPlayingTrack().build().execute();
-            System.out.println("getCurrentTrack 2");
 
             if (context == null || context.getItem() == null) return "Сейчас ничего не слушаю";
 
             Track track = (Track) context.getItem();
-            System.out.println("getCurrentTrack 3");
             String name = track.getName();
             String artist = Arrays.stream(track.getArtists())
                     .map(ArtistSimplified::getName)

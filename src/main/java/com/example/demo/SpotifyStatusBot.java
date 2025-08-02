@@ -1,5 +1,7 @@
 package com.example.demo;
 
+import com.example.demo.TelegramBotProperties;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
@@ -15,23 +17,25 @@ public class SpotifyStatusBot extends TelegramLongPollingBot {
 
     private Long chatId = null;
     private Integer messageId = null;
-
-    private final SpotifyService spotifyService;
-
     private String lastSentStatus;
 
-    public SpotifyStatusBot(SpotifyService spotifyService) {
+    private final SpotifyService spotifyService;
+    private final TelegramBotProperties botProperties;
+
+    @Autowired
+    public SpotifyStatusBot(SpotifyService spotifyService, TelegramBotProperties botProperties) {
         this.spotifyService = spotifyService;
+        this.botProperties = botProperties;
     }
 
     @Override
     public String getBotUsername() {
-        return "Spotify Status Bot";  // замени на своего
+        return botProperties.getBotUsername();
     }
 
     @Override
     public String getBotToken() {
-        return "8333223991:AAH1JpZx409L9i_iW0QbzxRBmMmxg1Qq2pc"; // замени на своего
+        return botProperties.getBotToken();
     }
 
     @Override
@@ -42,7 +46,7 @@ public class SpotifyStatusBot extends TelegramLongPollingBot {
                 chatId = update.getMessage().getChatId();
                 SendMessage message = new SendMessage();
                 message.setChatId(chatId.toString());
-                message.setText("⏳ Получаю текущий статус Spotify...");
+                message.setText("Получаю текущий статус Spotify...");
                 try {
                     Message sentMessage = execute(message);
                     messageId = sentMessage.getMessageId();
@@ -56,12 +60,9 @@ public class SpotifyStatusBot extends TelegramLongPollingBot {
     public void updateSpotifyStatus() {
         if (chatId == null || messageId == null) return;
 
-        System.out.println(">>> updateSpotifyStatus triggered");
-
         String status = spotifyService.getCurrentTrack();
 
         if (status != null && status.equals(lastSentStatus)) {
-            System.out.println(">>> Status not changed, skipping update");
             return;
         }
 
